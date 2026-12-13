@@ -1,1 +1,349 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regalos Navidad</title><style>body{font-family:-apple-system,sans-serif;max-width:900px;margin:auto;padding:20px;background:#f5f5f5} .card{background:#fff;padding:15px;border-radius:12px;margin:10px 0} button{background:#c62828;color:#fff;border:none;padding:8px 12px;border-radius:8px} input,select{padding:8px;margin:4px;width:100%} .done{text-decoration:line-through;color:gray}</style></head><body><h1>🎄 Regalos Navidad</h1><div class="card"><input id="name" placeholder="Nombre"><select id="cat"><option>Familia</option><option>Amigos</option><option>Otros</option></select><button onclick="addPerson()">Agregar persona</button><p id="stats"></p></div><div id="app"></div><script>let data=JSON.parse(localStorage.getItem('xmas')||'{"Familia":[],"Amigos":[],"Otros":[]}');function save(){localStorage.setItem('xmas',JSON.stringify(data))}function addPerson(){let n=name.value.trim();if(!n)return;data[cat.value].push({name:n,gifts:[]});name.value='';save();render()}function render(){let h='',t=0,d=0;for(let c in data){h+='<div class=card><h2>'+c+'</h2>';data[c].forEach((p,pi)=>{h+='<h3>'+p.name+'</h3>';p.gifts.forEach((g,gi)=>{t++;if(g.done)d++;h+='<div><input type=checkbox '+(g.done?'checked':'')+' onchange="toggleGift(''+c+'','+pi+','+gi+')"> <span class="'+(g.done?'done':'')+'">'+g.name+'</span></div>'});h+='<button onclick="addGift(''+c+'','+pi+')">+ Regalo</button><hr>'});h+='</div>'}app.innerHTML=h;stats.textContent=`${d}/${t} regalos comprados`}function addGift(c,p){let g=prompt('Regalo');if(!g)return;data[c][p].gifts.push({name:g,done:false});save();render()}function toggleGift(c,p,g){data[c][p].gifts[g].done=!data[c][p].gifts[g].done;save();render()}render();</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Regalos Navidad</title>
+
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+background:#f4f4f4;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:16px;
+margin-bottom:15px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:8px;
+margin-bottom:8px;
+border:1px solid #ddd;
+border-radius:10px;
+box-sizing:border-box;
+}
+
+button{
+background:#d62828;
+color:white;
+border:none;
+border-radius:10px;
+padding:10px 14px;
+cursor:pointer;
+}
+
+button.secondary{
+background:#666;
+}
+
+button.green{
+background:#2a9d8f;
+}
+
+.person{
+margin-top:10px;
+padding:12px;
+background:#fafafa;
+border-radius:10px;
+}
+
+.gift{
+display:flex;
+align-items:center;
+gap:10px;
+margin:6px 0;
+}
+
+.done{
+text-decoration:line-through;
+color:gray;
+}
+
+.progress{
+height:16px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+}
+
+.progressFill{
+height:100%;
+background:#2a9d8f;
+width:0%;
+}
+
+.small{
+font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎄 Regalos Navidad</h1>
+
+<div class="card">
+
+<h3>Progreso General</h3>
+
+<div id="stats">
+0 / 0
+</div>
+
+<div class="progress">
+<div id="progressFill" class="progressFill"></div>
+</div>
+
+</div>
+
+<div class="card">
+
+<input id="search" placeholder="🔍 Buscar persona">
+
+<input id="personName" placeholder="Nombre">
+
+<select id="category">
+<option>Familia</option>
+<option>Amigos</option>
+<option>Otros</option>
+</select>
+
+<button onclick="addPerson()">
+Agregar persona
+</button>
+
+</div>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(
+localStorage.getItem('regalosNavidad')
+) || {
+Familia:[],
+Amigos:[],
+Otros:[]
+};
+
+function save(){
+localStorage.setItem(
+'regalosNavidad',
+JSON.stringify(data)
+);
+}
+
+function addPerson(){
+
+const name =
+document.getElementById('personName')
+.value.trim();
+
+const category =
+document.getElementById('category')
+.value;
+
+if(!name){
+alert('Escribe un nombre');
+return;
+}
+
+data[category].push({
+name:name,
+gifts:[]
+});
+
+document.getElementById('personName')
+.value='';
+
+save();
+render();
+}
+
+function addGift(category,index){
+
+const gift =
+prompt('Nombre del regalo');
+
+if(!gift) return;
+
+data[category][index].gifts.push({
+name:gift,
+done:false
+});
+
+save();
+render();
+}
+
+function toggleGift(c,p,g){
+
+data[c][p].gifts[g].done =
+!data[c][p].gifts[g].done;
+
+save();
+render();
+}
+
+function deleteGift(c,p,g){
+
+if(!confirm('Eliminar regalo?'))
+return;
+
+data[c][p].gifts.splice(g,1);
+
+save();
+render();
+}
+
+function deletePerson(c,p){
+
+if(!confirm('Eliminar persona?'))
+return;
+
+data[c].splice(p,1);
+
+save();
+render();
+}
+
+function render(){
+
+let html='';
+
+let total=0;
+let completed=0;
+
+const search =
+document.getElementById('search')
+? document.getElementById('search')
+.value.toLowerCase()
+: '';
+
+Object.keys(data).forEach(cat=>{
+
+let section='';
+
+data[cat].forEach((person,p)=>{
+
+if(
+search &&
+!person.name.toLowerCase()
+.includes(search)
+){
+return;
+}
+
+let gifts='';
+
+person.gifts.forEach((gift,g)=>{
+
+total++;
+
+if(gift.done)
+completed++;
+
+gifts+=`
+<div class="gift">
+
+<input
+type="checkbox"
+${gift.done?'checked':''}
+onclick="toggleGift('${cat}',${p},${g})">
+
+<span class="${gift.done?'done':''}">
+${gift.name}
+</span>
+
+<button
+class="secondary"
+onclick="deleteGift('${cat}',${p},${g})">
+✕
+</button>
+
+</div>
+`;
+});
+
+section += `
+<div class="person">
+
+<h3>${person.name}</h3>
+
+${gifts}
+
+<button
+class="green"
+onclick="addGift('${cat}',${p})">
++ Agregar regalo
+</button>
+
+<button
+class="secondary"
+onclick="deletePerson('${cat}',${p})">
+Eliminar persona
+</button>
+
+</div>
+`;
+});
+
+html += `
+<div class="card">
+<h2>${cat}</h2>
+${section || '<p class="small">Sin personas</p>'}
+</div>
+`;
+});
+
+document.getElementById('content')
+.innerHTML = html;
+
+const percent =
+total === 0
+? 0
+: Math.round(
+(completed/total)*100
+);
+
+document.getElementById('stats')
+.innerHTML =
+`${completed} de ${total} regalos comprados (${percent}%)`;
+
+document.getElementById('progressFill')
+.style.width =
+percent + '%';
+}
+
+document.addEventListener(
+'input',
+function(e){
+if(e.target.id==='search'){
+render();
+}
+}
+);
+
+render();
+
+</script>
+
+</body>
+</html>
